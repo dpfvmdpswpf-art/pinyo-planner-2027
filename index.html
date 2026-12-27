@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 피뇨 플래너</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Free Web Fonts: Gowun Dodum & Pretendard -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cute: ['"Gowun Dodum"', '"Pretendard Variable"', 'sans-serif'],
+            sans: ['"Pretendard Variable"', 'Pretendard', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FFFDF8',
+            ink: '#3A3532',
+            softLine: '#EAE1D8',
+            pastelYellow: '#FFE98A',
+            pastelPeach: '#FFC2B4',
+            pastelMint: '#B8F0D2',
+            pastelSky: '#BAE1FF',
+            pastelLavender: '#DFCCFB',
+            pastelPink: '#FFD1E3',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #FFFDF8;
+      background-image: radial-gradient(#EFE6DC 1.1px, transparent 1.1px);
+      background-size: 20px 20px;
+      color: #3A3532;
+      font-family: "Pretendard Variable", Pretendard, sans-serif;
+    }
+    .font-cute { font-family: "Gowun Dodum", "Pretendard Variable", sans-serif; }
+    .diary-shadow {
+      box-shadow: 0 6px 22px rgba(112, 92, 74, 0.06), 0 1px 3px rgba(112, 92, 74, 0.04);
+    }
+    .btn-pop {
+      transition: transform 0.14s cubic-bezier(.34,1.56,.64,1), background-color 0.2s, box-shadow 0.2s;
+    }
+    .btn-pop:active { transform: scale(0.92); }
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0.4; }
+      70% { transform: scale(1.06); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.22s ease-out; }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(2deg); }
+    }
+    .float-slow { animation: floatSlow 4.2s ease-in-out infinite; }
+    .float-delay { animation: floatSlow 5s ease-in-out 0.9s infinite; }
+    .dashed-divider { border-bottom: 2px dashed #EAE1D8; }
+    .notepad-lines {
+      background-image: repeating-linear-gradient(transparent, transparent 27px, #F2ECE4 28px);
+      line-height: 28px;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #E4D9CE; border-radius: 999px; }
+    .pb-safe { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[#FFFDF8]/92 backdrop-blur-md border-b border-softLine/80">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2 sm:gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="header-mascot" class="w-10 h-10 rounded-2xl bg-pastelYellow/70 flex items-center justify-center diary-shadow float-slow shrink-0"></div>
+        <div class="min-w-0">
+          <h1 class="font-cute text-xl sm:text-2xl font-bold tracking-tight text-ink leading-none truncate">
+            2027 피뇨 플래너
+          </h1>
+          <p class="text-[11px] sm:text-xs text-[#8A7F76] mt-0.5 truncate">월간 · 주간 · 일간 실시간 연동 다이어리</p>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav id="desktop-nav" class="hidden md:flex items-center gap-1 bg-white p-1.5 rounded-2xl border border-softLine diary-shadow shrink-0"></nav>
+
+      <!-- Backup Export / Import Buttons -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="exportData()" title="백업 저장" class="btn-pop px-2.5 sm:px-3 py-2 rounded-xl bg-white border border-softLine text-xs font-semibold text-[#5C534C] hover:bg-pastelMint/35 flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          <span class="hidden sm:inline">백업 저장</span>
+        </button>
+        <label title="불러오기" class="btn-pop px-2.5 sm:px-3 py-2 rounded-xl bg-white border border-softLine text-xs font-semibold text-[#5C534C] hover:bg-pastelYellow/40 flex items-center gap-1 cursor-pointer">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9"/><path d="m17 14-5-5-5 5"/><path d="M5 3h14"/></svg>
+          <span class="hidden sm:inline">불러오기</span>
+          <input type="file" accept=".json" class="hidden" onchange="importData(event)" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-5 pt-4 pb-24 md:pb-12">
+    <div id="app-view"></div>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav id="mobile-nav" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-softLine pb-safe"></nav>
+
+  <!-- Monthly Date Quick-Edit Modal -->
+  <div id="date-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/30 backdrop-blur-[2px] p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl border-2 border-softLine diary-shadow overflow-hidden animate-pop">
+      <div class="px-5 py-4 bg-pastelYellow/40 flex items-center justify-between border-b border-softLine">
+        <div class="flex items-center gap-2">
+          <span id="modal-char" class="w-7 h-7"></span>
+          <h3 id="modal-date-title" class="font-cute text-lg font-bold text-ink"></h3>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="jumpToDailyFromModal()" class="btn-pop text-xs px-2.5 py-1.5 rounded-xl bg-white border border-softLine font-semibold hover:bg-pastelMint/45">일간 보기 →</button>
+          <button onclick="closeDateModal()" class="btn-pop w-8 h-8 rounded-full bg-white/85 hover:bg-white flex items-center justify-center text-ink font-bold">×</button>
+        </div>
+      </div>
+      <div class="p-5 max-h-[65vh] overflow-y-auto">
+        <div class="flex gap-2 mb-4">
+          <div class="flex rounded-xl border border-softLine overflow-hidden shrink-0">
+            <button id="modal-type-do" type="button" onclick="setModalTaskType('do')" class="px-2.5 py-2 text-xs font-bold bg-pastelMint/80 text-[#1F583E]">Do</button>
+            <button id="modal-type-dont" type="button" onclick="setModalTaskType('dont')" class="px-2.5 py-2 text-xs font-bold bg-white text-[#8A7F76]">Don't</button>
+          </div>
+          <input id="modal-task-input" type="text" placeholder="일정 또는 할 일을 입력하세요" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-softLine text-sm focus:outline-none focus:ring-2 focus:ring-pastelSky" onkeydown="if(event.key==='Enter') addModalTask()" />
+          <button onclick="addModalTask()" class="btn-pop px-3.5 py-2 rounded-xl bg-ink text-white text-sm font-semibold shrink-0">추가</button>
+        </div>
+        <ul id="modal-task-list" class="space-y-2"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-opacity duration-200 bg-ink text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-full shadow-lg"></div>
+
+  <script>
+    // =========================================================================
+    // 1. Original Copyright-Free Cute Pastel SVG Characters
+    // =========================================================================
+    const SVG_CHARS = {
+      cloud: `<svg viewBox="0 0 64 48" class="w-full h-full"><path d="M18 38h28c6.6 0 12-5 12-11.2 0-5.4-4-10-9.3-11C46.5 9.2 40.3 5 33 5c-8.3 0-15.2 6.2-16.2 14.2C11.7 20.1 8 24.4 8 29.6 8 34.2 12.5 38 18 38z" fill="#BAE1FF"/><circle cx="26" cy="25" r="2.2" fill="#3A3532"/><circle cx="38" cy="25" r="2.2" fill="#3A3532"/><path d="M29.5 29c1.5 2 3.5 2 5 0" stroke="#3A3532" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="21" cy="28" r="2" fill="#FFB3C6" opacity="0.7"/><circle cx="43" cy="28" r="2" fill="#FFB3C6" opacity="0.7"/></svg>`,
+      heart: `<svg viewBox="0 0 60 56" class="w-full h-full"><path d="M30 50C30 50 6 35 6 18.5 6 10.5 12.2 5 19.5 5c4.4 0 8.2 2.2 10.5 5.6C32.3 7.2 36.1 5 40.5 5 47.8 5 54 10.5 54 18.5 54 35 30 50 30 50z" fill="#FFC2B4"/><circle cx="23" cy="23" r="2.2" fill="#3A3532"/><circle cx="37" cy="23" r="2.2" fill="#3A3532"/><path d="M27.5 27.5c1.5 1.8 3.5 1.8 5 0" stroke="#3A3532" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+      clover: `<svg viewBox="0 0 60 60" class="w-full h-full"><path d="M30 34v18" stroke="#6AC496" stroke-width="3.2" stroke-linecap="round"/><circle cx="22" cy="18" r="10" fill="#B8F0D2"/><circle cx="38" cy="18" r="10" fill="#B8F0D2"/><circle cx="22" cy="30" r="10" fill="#B8F0D2"/><circle cx="38" cy="30" r="10" fill="#B8F0D2"/><circle cx="25" cy="23" r="2" fill="#3A3532"/><circle cx="35" cy="23" r="2" fill="#3A3532"/><path d="M28 27.5c1.2 1.5 2.8 1.5 4 0" stroke="#3A3532" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`,
+      flower: `<svg viewBox="0 0 60 60" class="w-full h-full"><circle cx="30" cy="14" r="9.5" fill="#FFD1E3"/><circle cx="44" cy="24" r="9.5" fill="#FFD1E3"/><circle cx="39" cy="41" r="9.5" fill="#FFD1E3"/><circle cx="21" cy="41" r="9.5" fill="#FFD1E3"/><circle cx="16" cy="24" r="9.5" fill="#FFD1E3"/><circle cx="30" cy="29" r="11" fill="#FFE98A"/><circle cx="26" cy="28" r="2" fill="#3A3532"/><circle cx="34" cy="28" r="2" fill="#3A3532"/><path d="M27.8 32c1.4 1.6 3 1.6 4.4 0" stroke="#3A3532" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`,
+      sun: `<svg viewBox="0 0 60 60" class="w-full h-full"><circle cx="30" cy="30" r="17" fill="#FFE98A"/><g stroke="#FFD45C" stroke-width="3.5" stroke-linecap="round"><line x1="30" y1="4" x2="30" y2="9"/><line x1="30" y1="51" x2="30" y2="56"/><line x1="4" y1="30" x2="9" y2="30"/><line x1="51" y1="30" x2="56" y2="30"/><line x1="11" y1="11" x2="15" y2="15"/><line x1="45" y1="45" x2="49" y2="49"/><line x1="49" y1="11" x2="45" y2="15"/><line x1="15" y1="45" x2="11" y2="49"/></g><circle cx="24" cy="29" r="2.2" fill="#3A3532"/><circle cx="36" cy="29" r="2.2" fill="#3A3532"/><path d="M26.5 34c2 2.4 5 2.4 7 0" stroke="#3A3532" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+      star: `<svg viewBox="0 0 60 60" class="w-full h-full"><path d="M30 6l7 15 16.5 2-12.2 11.2L44.5 51 30 42.8 15.5 51l3.2-16.8L6.5 23 23 21z" fill="#DFCCFB" stroke="#DFCCFB" stroke-width="3" stroke-linejoin="round"/><circle cx="25" cy="28" r="2" fill="#3A3532"/><circle cx="35" cy="28" r="2" fill="#3A3532"/><path d="M28 32c1.2 1.5 2.8 1.5 4 0" stroke="#3A3532" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`,
+      blobMint: `<svg viewBox="0 0 60 52" class="w-full h-full"><rect x="6" y="8" width="48" height="36" rx="18" fill="#B8F0D2"/><circle cx="24" cy="25" r="2.2" fill="#3A3532"/><circle cx="36" cy="25" r="2.2" fill="#3A3532"/><path d="M27.5 29.5c1.5 1.8 3.5 1.8 5 0" stroke="#3A3532" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+      tri: `<svg viewBox="0 0 60 56" class="w-full h-full"><path d="M30 6L54 48H6z" fill="#FFD6A5" stroke="#FFD6A5" stroke-width="6" stroke-linejoin="round"/><circle cx="25" cy="31" r="2" fill="#3A3532"/><circle cx="35" cy="31" r="2" fill="#3A3532"/><path d="M28 35c1.2 1.5 2.8 1.5 4 0" stroke="#3A3532" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`
+    };
+
+    const MOODS = [
+      { emoji: '😊', label: '행복' },
+      { emoji: '🥰', label: '설렘' },
+      { emoji: '😐', label: '보통' },
+      { emoji: '😫', label: '피곤' },
+      { emoji: '😡', label: '속상' },
+      { emoji: '😴', label: '졸림' }
+    ];
+
+    const DAY_NAMES = ['월', '화', '수', '목', '금', '토', '일'];
+    const STORAGE_KEY = 'pinyo_planner_2027_data';
+
+    // =========================================================================
+    // 2. State & localStorage Persistence
+    // =========================================================================
+    function createInitialData() {
+      return {
+        tasksByDate: {
+          '2027-01-01': [
+            { id: 't1', type: 'do', text: '2027 새해 목표 3가지 적기', done: false },
+            { id: 't2', type: 'dont', text: '늦잠 자고 하루 미루기', done: false }
+          ],
+          '2027-01-04': [
+            { id: 't3', type: 'do', text: '아침 스트레칭 15분', done: true },
+            { id: 't4', type: 'do', text: '물 1.5L 마시기', done: false }
+          ],
+          '2027-01-07': [
+            { id: 't5', type: 'do', text: '독서 30분하고 북리뷰 쓰기', done: false }
+          ]
+        },
+        dailyDetails: {
+          '2027-01-01': {
+            memo: '새해 첫날! 가볍게 산책하고 따뜻한 차 한 잔 마시며 한 해를 시작해보기.',
+            mood: '🥰',
+            oneLine: '새로운 2027년, 내 속도로 차근차근 채워가기!',
+            reflection: '욕심내지 말고 매일 작은 습관 하나씩만 지켜도 충분한 한 해가 될 것 같다.'
+          }
+        },
+        monthlyMemos: {
+          '2027-01': '1월 키워드: 루틴 만들기, 일찍 자고 일찍 일어나기, 독서 2권!'
+        },
+        weeklyMemos: {
+          '2027-01-04': '이번 주는 무리하지 않고 습관 체크에 집중하기!'
+        },
+        habits: [
+          {
+            id: 'h1',
+            name: '매일 물 1.5L 마시기',
+            reward: '예쁜 텀블러 선물하기',
+            startDate: '2027-01-01',
+            endDate: '2027-01-30',
+            color: 'mint',
+            checks: [1, 2, 3, 4]
+          },
+          {
+            id: 'h2',
+            name: '하루 20분 독서하기',
+            reward: '읽고 싶던 신간 구매',
+            startDate: '2027-01-01',
+            endDate: '2027-01-30',
+            color: 'pink',
+            checks: [1, 2]
+          }
+        ],
+        books: [
+          {
+            id: 'b1',
+            rating: 5,
+            title: '작은 습관의 힘 (샘플)',
+            author: '제임스 클리어',
+            genre: '자기계발',
+            likedMost: '1%의 작은 변화가 쌓여 큰 결과를 만든다는 설명이 현실적이고 위로가 되었어요.',
+            theme: '목표보다 시스템과 매일의 작은 루틴을 만드는 것의 중요성',
+            setting: '현대 사회, 일상의 다양한 습관 형성 사례들',
+            recommend: '새해 계획을 세웠지만 작심삼일이 걱정되는 분들께 꼭 추천하고 싶어요!',
+            quote: '당신이 내리는 모든 행동은 당신이 되고 싶은 사람에게 던지는 한 표다.'
+          }
+        ]
+      };
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialData();
+        return { ...createInitialData(), ...JSON.parse(raw) };
+      } catch {
+        return createInitialData();
+      }
+    }
+
+    let db = loadData();
+    let currentTab = 'monthly'; // monthly | weekly | daily | habits | books
+    let selectedMonth = 0; // 0=Jan 2027 .. 11=Dec 2027
+    let selectedDate = '2027-01-01';
+    let modalDate = '2027-01-01';
+    let modalTaskType = 'do';
+    let dailyTaskType = 'do';
+    let editingBookId = null;
+    let showBookForm = false;
+    let bookDraftRating = 5;
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      } catch {
+        showToast('저장에 실패했어요. 저장 공간을 확인해 주세요.');
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('opacity-0'), 1800);
+    }
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 3. Real 2027 Date Utilities (Monday-first)
+    // =========================================================================
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function toDateStr(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+    function parseDate(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+    function getMonDayIndex(d) { return (d.getDay() + 6) % 7; } // Mon=0..Sun=6
+    function getMondayOf(str) {
+      const d = parseDate(str);
+      d.setDate(d.getDate() - getMonDayIndex(d));
+      return toDateStr(d);
+    }
+    function addDays(str, delta) {
+      const d = parseDate(str);
+      d.setDate(d.getDate() + delta);
+      return toDateStr(d);
+    }
+    function formatKoreanDate(str) {
+      const d = parseDate(str);
+      return `${d.getFullYear()}.${pad2(d.getMonth() + 1)}.${pad2(d.getDate())} (${DAY_NAMES[getMonDayIndex(d)]})`;
+    }
+    function getTasks(dateStr) {
+      if (!db.tasksByDate[dateStr]) db.tasksByDate[dateStr] = [];
+      return db.tasksByDate[dateStr];
+    }
+    function getDailyDetail(dateStr) {
+      if (!db.dailyDetails[dateStr]) {
+        db.dailyDetails[dateStr] = { memo: '', mood: '', oneLine: '', reflection: '' };
+      }
+      return db.dailyDetails[dateStr];
+    }
+
+    // =========================================================================
+    // 4. Navigation
+    // =========================================================================
+    const NAV_ITEMS = [
+      { id: 'monthly', label: '월간', icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="4"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>` },
+      { id: 'weekly', label: '주간', icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M16 4v16M3 10h18"/></svg>` },
+      { id: 'daily', label: '일간', icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>` },
+      { id: 'habits', label: '습관', icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>` },
+      { id: 'books', label: '북리뷰', icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>` }
+    ];
+
+    function renderNav() {
+      document.getElementById('desktop-nav').innerHTML = NAV_ITEMS.map(item => {
+        const active = currentTab === item.id;
+        return `<button onclick="switchTab('${item.id}')" class="btn-pop px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 ${active ? 'bg-pastelYellow/85 text-ink shadow-sm' : 'text-[#7C7268] hover:bg-[#FAF5EE]'}">${item.icon}<span>${item.label}</span></button>`;
+      }).join('');
+
+      document.getElementById('mobile-nav').innerHTML = `<div class="grid grid-cols-5 max-w-md mx-auto px-1 pt-1.5">${NAV_ITEMS.map(item => {
+        const active = currentTab === item.id;
+        return `<button onclick="switchTab('${item.id}')" class="btn-pop flex flex-col items-center justify-center py-1.5 rounded-2xl gap-0.5 ${active ? 'text-ink' : 'text-[#9A8F85]'}">
+          <div class="px-3 py-1 rounded-full ${active ? 'bg-pastelYellow/85' : ''}">${item.icon}</div>
+          <span class="text-[10px] font-semibold">${item.label}</span>
+        </button>`;
+      }).join('')}</div>`;
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      renderNav();
+      renderView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderView() {
+      const container = document.getElementById('app-view');
+      if (currentTab === 'monthly') renderMonthly(container);
+      else if (currentTab === 'weekly') renderWeekly(container);
+      else if (currentTab === 'daily') renderDaily(container);
+      else if (currentTab === 'habits') renderHabits(container);
+      else if (currentTab === 'books') renderBooks(container);
+    }
+
+    // =========================================================================
+    // 5. Tab 1: 월간 플래너 (Monthly Planner)
+    // =========================================================================
+    function renderMonthly(el) {
+      const year = 2027;
+      const month = selectedMonth;
+      const firstDay = new Date(year, month, 1);
+      const startOffset = getMonDayIndex(firstDay);
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const monthKey = `${year}-${pad2(month + 1)}`;
+      const memo = db.monthlyMemos[monthKey] || '';
+
+      const stickerMap = { 3: 'heart', 8: 'clover', 13: 'cloud', 19: 'flower', 25: 'star' };
+      let cells = [];
+      for (let i = 0; i < startOffset; i++) {
+        cells.push(`<div class="min-h-[72px] sm:min-h-[104px] bg-[#FAF6F0]/60 border-b border-r border-softLine/80"></div>`);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${year}-${pad2(month + 1)}-${pad2(day)}`;
+        const dObj = new Date(year, month, day);
+        const dayIdx = getMonDayIndex(dObj);
+        const isSun = dayIdx === 6;
+        const isSat = dayIdx === 5;
+        const tasks = db.tasksByDate[dateStr] || [];
+        const detail = db.dailyDetails[dateStr];
+        const moodEmoji = detail && detail.mood ? detail.mood : '';
+        const isSelected = selectedDate === dateStr;
+        const sticker = stickerMap[day];
+
+        cells.push(`
+          <button onclick="openDateModal('${dateStr}')" class="relative text-left align-top min-h-[72px] sm:min-h-[104px] p-1.5 sm:p-2 border-b border-r border-softLine/80 bg-white hover:bg-pastelYellow/15 transition flex flex-col gap-1 ${isSelected ? 'ring-2 ring-inset ring-pastelPeach bg-pastelYellow/10' : ''}">
+            <div class="flex items-center justify-between w-full">
+              <span class="w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold ${isSun ? 'bg-pastelPeach/55 text-[#B44033]' : isSat ? 'bg-pastelSky/55 text-[#2E5F8A]' : 'bg-pastelYellow/65 text-ink'}">${day}</span>
+              ${moodEmoji ? `<span class="text-xs sm:text-sm leading-none" title="오늘의 기분">${moodEmoji}</span>` : ''}
+            </div>
+            <div class="w-full space-y-0.5 overflow-hidden">
+              ${tasks.slice(0, 2).map(t => `
+                <div class="text-[9px] sm:text-[10.5px] leading-tight truncate px-1 py-0.5 rounded ${t.done ? 'line-through text-[#9E958D] bg-[#F4F0EB]' : t.type === 'dont' ? 'bg-pastelPeach/35 text-[#8A3B2E]' : 'bg-pastelMint/45 text-[#225B41]'}">
+                  ${t.type === 'dont' ? '× ' : ''}${esc(t.text)}
+                </div>
+              `).join('')}
+              ${tasks.length > 2 ? `<div class="text-[9px] text-[#8E8278] font-medium pl-1">+${tasks.length - 2}</div>` : ''}
+            </div>
+            ${sticker && tasks.length === 0 && !moodEmoji ? `<div class="hidden sm:block absolute bottom-1 right-1 w-6 h-6 opacity-80 pointer-events-none">${SVG_CHARS[sticker]}</div>` : ''}
+          </button>
+        `);
+      }
+
+      const trailing = (7 - ((startOffset + daysInMonth) % 7)) % 7;
+      for (let i = 0; i < trailing; i++) {
+        cells.push(`<div class="min-h-[72px] sm:min-h-[104px] bg-[#FAF6F0]/60 border-b border-r border-softLine/80"></div>`);
+      }
+
+      el.innerHTML = `
+        <section class="space-y-4">
+          <div class="flex items-center justify-between bg-white rounded-3xl border border-softLine px-4 py-3 diary-shadow">
+            <button onclick="changeMonth(-1)" class="btn-pop w-9 h-9 rounded-2xl bg-[#FAF5EE] hover:bg-pastelYellow/50 flex items-center justify-center font-bold text-ink">◀</button>
+            <div class="flex items-center gap-2.5">
+              <div class="w-7 h-7 float-slow">${SVG_CHARS.sun}</div>
+              <div class="text-center">
+                <h2 class="font-cute text-xl sm:text-2xl font-bold text-ink leading-none">2027년 ${month + 1}월</h2>
+                <span class="text-[10px] tracking-widest uppercase text-[#9A8E83] font-semibold">Monthly Planner</span>
+              </div>
+              <div class="w-7 h-7 float-delay">${SVG_CHARS.cloud}</div>
+            </div>
+            <button onclick="changeMonth(1)" class="btn-pop w-9 h-9 rounded-2xl bg-[#FAF5EE] hover:bg-pastelYellow/50 flex items-center justify-center font-bold text-ink">▶</button>
+          </div>
+
+          <div class="bg-white rounded-3xl border-2 border-ink/80 overflow-hidden diary-shadow">
+            <div class="grid grid-cols-7 bg-[#FAF6F0] border-b-2 border-ink/80">
+              ${DAY_NAMES.map((name, idx) => `
+                <div class="py-2 sm:py-2.5 text-center font-cute font-bold text-xs sm:text-sm ${idx === 6 ? 'text-[#C94C3F]' : idx === 5 ? 'text-[#3B77AC]' : 'text-ink'}">${name}</div>
+              `).join('')}
+            </div>
+            <div class="grid grid-cols-7">${cells.join('')}</div>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-softLine p-4 sm:p-5 diary-shadow">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6">${SVG_CHARS.clover}</span>
+                <h3 class="font-cute text-base font-bold text-ink">${month + 1}월 월간 MEMO</h3>
+              </div>
+              <span class="text-[11px] text-[#9A8E83]">날짜를 탭해 일정 추가 · 일간 보기</span>
+            </div>
+            <textarea oninput="updateMonthlyMemo('${monthKey}', this.value)" placeholder="이번 달 목표나 기억할 일을 자유롭게 적어보세요." class="w-full h-24 p-3 rounded-2xl bg-[#FFFDF8] border border-dashed border-softLine text-sm notepad-lines focus:outline-none focus:ring-2 focus:ring-pastelYellow resize-none">${esc(memo)}</textarea>
+          </div>
+        </section>
+      `;
+    }
+
+    function changeMonth(delta) {
+      selectedMonth = (selectedMonth + delta + 12) % 12;
+      renderMonthly(document.getElementById('app-view'));
+    }
+    function updateMonthlyMemo(key, val) {
+      db.monthlyMemos[key] = val;
+      saveData();
+    }
+
+    // Modal handlers (shared sync)
+    function openDateModal(dateStr) {
+      modalDate = dateStr;
+      selectedDate = dateStr;
+      document.getElementById('modal-date-title').textContent = formatKoreanDate(dateStr);
+      document.getElementById('modal-char').innerHTML = SVG_CHARS.heart;
+      setModalTaskType('do');
+      renderModalTaskList();
+      const modal = document.getElementById('date-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeDateModal() {
+      const modal = document.getElementById('date-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      renderView();
+    }
+    function jumpToDailyFromModal() {
+      selectedDate = modalDate;
+      closeDateModal();
+      switchTab('daily');
+    }
+    function setModalTaskType(type) {
+      modalTaskType = type;
+      document.getElementById('modal-type-do').className = type === 'do'
+        ? 'px-2.5 py-2 text-xs font-bold bg-pastelMint/80 text-[#1F583E]'
+        : 'px-2.5 py-2 text-xs font-bold bg-white text-[#8A7F76]';
+      document.getElementById('modal-type-dont').className = type === 'dont'
+        ? 'px-2.5 py-2 text-xs font-bold bg-pastelPeach/80 text-[#863526]'
+        : 'px-2.5 py-2 text-xs font-bold bg-white text-[#8A7F76]';
+    }
+    function renderModalTaskList() {
+      const list = document.getElementById('modal-task-list');
+      const tasks = getTasks(modalDate);
+      if (tasks.length === 0) {
+        list.innerHTML = `<li class="text-center py-6 text-xs text-[#9A8F85]">아직 등록된 할 일이 없어요. 위에서 추가해보세요!</li>`;
+        return;
+      }
+      list.innerHTML = tasks.map(t => `
+        <li class="flex items-center gap-2.5 p-2.5 rounded-2xl border border-softLine bg-[#FFFDF8]">
+          <button onclick="toggleTask('${modalDate}', '${t.id}', true)" class="btn-pop w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 ${t.done ? 'bg-pastelMint border-[#58B388] text-[#1F583E]' : 'border-[#CFC5BC] bg-white'}">
+            ${t.done ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5L20 7"/></svg>' : ''}
+          </button>
+          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md shrink-0 ${t.type === 'dont' ? 'bg-pastelPeach/55 text-[#8A3526]' : 'bg-pastelMint/60 text-[#1F583E]'}">${t.type === 'dont' ? "Don't" : 'Do'}</span>
+          <span class="flex-1 text-sm ${t.done ? 'line-through text-[#9E958D]' : 'text-ink'}">${esc(t.text)}</span>
+          <button onclick="deleteTask('${modalDate}', '${t.id}', true)" class="text-[#B5AAA0] hover:text-[#C94C3F] px-1 text-base">×</button>
+        </li>
+      `).join('');
+    }
+    function addModalTask() {
+      const input = document.getElementById('modal-task-input');
+      const text = input.value.trim();
+      if (!text) return;
+      getTasks(modalDate).push({ id: 't' + Date.now(), type: modalTaskType, text, done: false });
+      input.value = '';
+      saveData();
+      renderModalTaskList();
+      showToast('할 일이 추가되었어요 (주간·일간 자동 연동)');
+    }
+    function toggleTask(dateStr, id, inModal = false) {
+      const t = getTasks(dateStr).find(x => x.id === id);
+      if (t) t.done = !t.done;
+      saveData();
+      if (inModal) renderModalTaskList();
+      else renderView();
+    }
+    function deleteTask(dateStr, id, inModal = false) {
+      db.tasksByDate[dateStr] = getTasks(dateStr).filter(x => x.id !== id);
+      saveData();
+      if (inModal) renderModalTaskList();
+      else renderView();
+    }
+
+    // =========================================================================
+    // 6. Tab 2: 주간 플래너 (Weekly Planner)
+    // =========================================================================
+    function renderWeekly(el) {
+      const mondayStr = getMondayOf(selectedDate);
+      const sundayStr = addDays(mondayStr, 6);
+      const monObj = parseDate(mondayStr);
+      const sunObj = parseDate(sundayStr);
+      const weekMemo = db.weeklyMemos[mondayStr] || '';
+      const cardChars = ['sun', 'flower', 'cloud', 'blobMint', 'tri', 'clover', 'heart'];
+
+      const dayCards = DAY_NAMES.map((dayName, idx) => {
+        const dStr = addDays(mondayStr, idx);
+        const dObj = parseDate(dStr);
+        const tasks = getTasks(dStr);
+        const isSun = idx === 6;
+        const isSat = idx === 5;
+        return `
+          <div class="relative bg-white rounded-3xl border border-softLine p-3.5 flex flex-col min-h-[195px] diary-shadow">
+            <div class="flex items-center justify-between pb-2 mb-2 dashed-divider">
+              <button onclick="selectedDate='${dStr}'; switchTab('daily')" class="flex items-center gap-1.5 group">
+                <span class="font-cute text-base font-bold ${isSun ? 'text-[#C94C3F]' : isSat ? 'text-[#3B77AC]' : 'text-ink'} group-hover:underline">${dayName}</span>
+                <span class="text-xs font-semibold text-[#8A7F76]">${dObj.getMonth() + 1}/${dObj.getDate()}</span>
+              </button>
+              <div class="flex items-center gap-1">
+                <button onclick="selectedDate='${dStr}'; switchTab('daily')" title="일간 보기" class="text-[10px] px-1.5 py-0.5 rounded-md bg-[#FAF5EE] hover:bg-pastelYellow/60 text-[#7A6F66] font-semibold">일간</button>
+                <div class="w-5 h-5">${SVG_CHARS[cardChars[idx]]}</div>
+              </div>
+            </div>
+            <ul class="flex-1 space-y-1.5 mb-2">
+              ${tasks.length === 0 ? `<li class="text-[11px] text-[#BEB3A9] py-2">비어 있는 하루</li>` : tasks.map(t => `
+                <li class="flex items-start gap-1.5 text-xs">
+                  <button onclick="toggleTask('${dStr}', '${t.id}')" class="mt-0.5 w-4 h-4 rounded border flex items-center justify-center shrink-0 ${t.done ? 'bg-pastelMint border-[#5BB388]' : 'border-[#CFC5BC] bg-white'}">
+                    ${t.done ? '<svg class="w-2.5 h-2.5 text-[#1F583E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="m5 12 5 5L20 7"/></svg>' : ''}
+                  </button>
+                  <span class="flex-1 leading-snug ${t.done ? 'line-through text-[#A49B93]' : t.type === 'dont' ? 'text-[#9A3F2F]' : 'text-ink'}">${t.type === 'dont' ? '<b class="text-[10px] mr-0.5">[×]</b>' : ''}${esc(t.text)}</span>
+                  <button onclick="deleteTask('${dStr}', '${t.id}')" class="text-[#C8BEB4] hover:text-[#C94C3F] leading-none">×</button>
+                </li>
+              `).join('')}
+            </ul>
+            <form onsubmit="addQuickTask(event, '${dStr}')" class="flex gap-1 mt-auto pt-1 border-t border-[#F4EFEA]">
+              <select name="type" class="px-1 py-1 rounded-lg bg-[#FAF6F0] text-[10px] font-bold text-[#6E6359] focus:outline-none">
+                <option value="do">Do</option>
+                <option value="dont">Don't</option>
+              </select>
+              <input name="task" type="text" placeholder="할 일 추가" class="flex-1 min-w-0 px-2 py-1 rounded-lg bg-[#FAF6F0] text-xs focus:outline-none focus:ring-1 focus:ring-pastelSky" />
+              <button type="submit" class="btn-pop px-2 py-1 rounded-lg bg-pastelYellow/80 text-ink text-xs font-bold">+</button>
+            </form>
+          </div>
+        `;
+      }).join('');
+
+      el.innerHTML = `
+        <section class="space-y-4">
+          <div class="flex items-center justify-between bg-white rounded-3xl border border-softLine px-4 py-3 diary-shadow">
+            <button onclick="changeWeek(-7)" class="btn-pop w-9 h-9 rounded-2xl bg-[#FAF5EE] hover:bg-pastelYellow/50 font-bold">◀</button>
+            <div class="text-center">
+              <h2 class="font-cute text-lg sm:text-xl font-bold text-ink">${monObj.getFullYear()}.${monObj.getMonth() + 1}.${monObj.getDate()} ~ ${sunObj.getMonth() + 1}.${sunObj.getDate()}</h2>
+              <span class="text-[10px] tracking-widest uppercase text-[#9A8E83] font-semibold">Weekly Planner</span>
+            </div>
+            <button onclick="changeWeek(7)" class="btn-pop w-9 h-9 rounded-2xl bg-[#FAF5EE] hover:bg-pastelYellow/50 font-bold">▶</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            ${dayCards}
+            <div class="bg-[#FFF9E8] rounded-3xl border border-pastelYellow p-3.5 flex flex-col min-h-[195px] diary-shadow">
+              <div class="flex items-center justify-between pb-2 mb-2 border-b-2 border-dashed border-[#EED998]">
+                <span class="font-cute text-base font-bold text-ink">MEMO</span>
+                <div class="w-5 h-5">${SVG_CHARS.star}</div>
+              </div>
+              <textarea oninput="updateWeeklyMemo('${mondayStr}', this.value)" placeholder="이번 주 자유 메모..." class="flex-1 w-full bg-transparent text-xs leading-relaxed focus:outline-none resize-none">${esc(weekMemo)}</textarea>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function changeWeek(deltaDays) {
+      selectedDate = addDays(selectedDate, deltaDays);
+      renderWeekly(document.getElementById('app-view'));
+    }
+    function updateWeeklyMemo(monStr, val) {
+      db.weeklyMemos[monStr] = val;
+      saveData();
+    }
+    function addQuickTask(e, dateStr) {
+      e.preventDefault();
+      const text = e.target.task.value.trim();
+      const type = e.target.type.value;
+      if (!text) return;
+      getTasks(dateStr).push({ id: 't' + Date.now(), type, text, done: false });
+      saveData();
+      renderWeekly(document.getElementById('app-view'));
+    }
+
+    // =========================================================================
+    // 7. Tab 3: 일간 체크리스트 (Daily Check List)
+    // =========================================================================
+    function renderDaily(el) {
+      const tasks = getTasks(selectedDate);
+      const detail = getDailyDetail(selectedDate);
+      const doneCount = tasks.filter(t => t.done).length;
+
+      el.innerHTML = `
+        <section class="space-y-4">
+          <div class="flex items-center justify-between bg-white rounded-3xl border border-softLine px-4 py-3 diary-shadow">
+            <button onclick="selectedDate=addDays(selectedDate,-1); renderView()" class="btn-pop w-9 h-9 rounded-2xl bg-[#FAF5EE] hover:bg-pastelYellow/50 font-bold">◀</button>
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 float-slow hidden sm:block">${SVG_CHARS.flower}</div>
+              <div class="text-center">
+                <input type="date" value="${selectedDate}" min="2027-01-01" max="2027-12-31" onchange="if(this.value){selectedDate=this.value; renderView();}" class="font-cute text-base sm:text-xl font-bold text-ink bg-transparent text-center focus:outline-none cursor-pointer" />
+                <div class="text-[10px] tracking-widest uppercase text-[#9A8E83] font-semibold">Daily Check List · ${DAY_NAMES[getMonDayIndex(parseDate(selectedDate))]}요일</div>
+              </div>
+              <div class="w-7 h-7 float-delay hidden sm:block">${SVG_CHARS.sun}</div>
+            </div>
+            <button onclick="selectedDate=addDays(selectedDate,1); renderView()" class="btn-pop w-9 h-9 rounded-2xl bg-[#FAF5EE] hover:bg-pastelYellow/50 font-bold">▶</button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+            <!-- Today's Do / Don't -->
+            <div class="lg:col-span-3 bg-white rounded-3xl border border-softLine p-4 sm:p-5 diary-shadow">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-cute text-lg font-bold flex items-center gap-1.5">
+                  오늘의 할 일
+                  <span class="text-xs font-sans font-semibold px-2 py-0.5 rounded-full bg-pastelMint/65 text-[#1F583E]">${doneCount}/${tasks.length}</span>
+                </h3>
+                <span class="text-[11px] text-[#9A8E83]">월간 · 주간 자동 연동</span>
+              </div>
+
+              <form onsubmit="addDailyTask(event)" class="flex gap-2 mb-4">
+                <div class="flex rounded-xl border border-softLine overflow-hidden shrink-0">
+                  <button type="button" onclick="dailyTaskType='do'; renderView()" class="px-2.5 py-2 text-xs font-bold ${dailyTaskType==='do' ? 'bg-pastelMint/85 text-[#1F583E]' : 'bg-white text-[#8A7F76]'}">Do</button>
+                  <button type="button" onclick="dailyTaskType='dont'; renderView()" class="px-2.5 py-2 text-xs font-bold ${dailyTaskType==='dont' ? 'bg-pastelPeach/85 text-[#863526]' : 'bg-white text-[#8A7F76]'}">Don't</button>
+                </div>
+                <input name="task" type="text" placeholder="오늘 할 일(Do) 또는 하지 말 것(Don't)" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-softLine text-sm focus:outline-none focus:ring-2 focus:ring-pastelSky" />
+                <button type="submit" class="btn-pop px-4 py-2 rounded-xl bg-ink text-white text-sm font-semibold shrink-0">추가</button>
+              </form>
+
+              <ul class="space-y-2">
+                ${tasks.length === 0 ? `<li class="text-center py-8 text-xs text-[#A3988E] bg-[#FAF6F0]/60 rounded-2xl border border-dashed border-softLine">오늘의 첫 할 일을 추가해 보세요!</li>` : tasks.map(t => `
+                  <li class="flex items-center gap-2.5 p-2.5 rounded-2xl border border-softLine bg-[#FFFDF8] hover:bg-[#FAF6F0]/50 transition">
+                    <button onclick="toggleTask('${selectedDate}', '${t.id}')" class="btn-pop w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 ${t.done ? 'bg-pastelMint border-[#58B388] text-[#1F583E]' : 'border-[#CFC5BC] bg-white'}">
+                      ${t.done ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5L20 7"/></svg>' : ''}
+                    </button>
+                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md shrink-0 ${t.type === 'dont' ? 'bg-pastelPeach/60 text-[#8A3526]' : 'bg-pastelMint/65 text-[#1F583E]'}">${t.type === 'dont' ? "Don't" : 'Do'}</span>
+                    <span class="flex-1 text-sm ${t.done ? 'line-through text-[#A09790]' : 'text-ink'}">${esc(t.text)}</span>
+                    <button onclick="deleteTask('${selectedDate}', '${t.id}')" class="text-[#C0B6AC] hover:text-[#C94C3F] text-lg leading-none px-1">×</button>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+
+            <!-- Free Memo -->
+            <div class="lg:col-span-2 bg-[#FFFDF4] rounded-3xl border border-[#EFE3BA] p-4 sm:p-5 diary-shadow flex flex-col">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="font-cute text-lg font-bold text-ink">자유 메모</h3>
+                <div class="w-6 h-6">${SVG_CHARS.cloud}</div>
+              </div>
+              <textarea oninput="updateDailyDetail('memo', this.value)" placeholder="아이디어, 기억할 것, 자유로운 메모를 적어보세요." class="flex-1 w-full min-h-[180px] bg-transparent text-sm notepad-lines focus:outline-none resize-none">${esc(detail.memo)}</textarea>
+            </div>
+          </div>
+
+          <!-- Mood / One-line Diary / Reflection -->
+          <div class="bg-white rounded-3xl border border-softLine p-4 sm:p-5 diary-shadow space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-2.5">
+                <h3 class="font-cute text-base font-bold text-ink">오늘의 기분</h3>
+                <span class="text-[11px] text-[#9A8E83]">탭해서 선택하면 월간 달력에도 표시돼요</span>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${MOODS.map(m => {
+                  const active = detail.mood === m.emoji;
+                  return `<button onclick="updateDailyDetail('mood', '${m.emoji}', true)" class="btn-pop px-3.5 py-2 rounded-2xl border-2 flex items-center gap-1.5 text-sm font-bold ${active ? 'bg-pastelYellow/70 border-[#F2CF49] scale-105 shadow-sm' : 'bg-[#FAF6F0] border-transparent text-[#7D7269] hover:bg-[#F3ECE2]'}">
+                    <span class="text-lg leading-none">${m.emoji}</span><span class="text-xs">${m.label}</span>
+                  </button>`;
+                }).join('')}
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-cute text-base font-bold text-ink mb-1.5">한줄일기</label>
+              <input type="text" value="${esc(detail.oneLine)}" oninput="updateDailyDetail('oneLine', this.value)" placeholder="오늘 하루를 한 문장으로 남겨보세요." class="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFFDF8] border border-softLine text-sm focus:outline-none focus:ring-2 focus:ring-pastelPink" />
+            </div>
+
+            <div>
+              <label class="block font-cute text-base font-bold text-ink mb-1.5">회고</label>
+              <textarea oninput="updateDailyDetail('reflection', this.value)" placeholder="잘한 점, 아쉬운 점, 내일 나에게 해주고 싶은 말" class="w-full h-24 p-3.5 rounded-2xl bg-[#FFFDF8] border border-softLine text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-pastelLavender resize-none">${esc(detail.reflection)}</textarea>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function addDailyTask(e) {
+      e.preventDefault();
+      const text = e.target.task.value.trim();
+      if (!text) return;
+      getTasks(selectedDate).push({ id: 't' + Date.now(), type: dailyTaskType, text, done: false });
+      saveData();
+      renderDaily(document.getElementById('app-view'));
+    }
+    function updateDailyDetail(field, val, rerender = false) {
+      getDailyDetail(selectedDate)[field] = val;
+      saveData();
+      if (rerender) renderDaily(document.getElementById('app-view'));
+    }
+
+    // =========================================================================
+    // 8. Tab 4: 30일 습관 트래커 (30-Day Habit Tracker)
+    // =========================================================================
+    const HABIT_COLORS = {
+      mint: { fill: 'bg-[#7AD6A8] border-[#52B786] text-white', bar: 'bg-[#7AD6A8]', badge: 'bg-pastelMint/65 text-[#1F583E]' },
+      pink: { fill: 'bg-[#FF9FBF] border-[#EC7EA3] text-white', bar: 'bg-[#FF9FBF]', badge: 'bg-pastelPink/65 text-[#8F3557]' },
+      sky: { fill: 'bg-[#7CC4FA] border-[#54A8E8] text-white', bar: 'bg-[#7CC4FA]', badge: 'bg-pastelSky/65 text-[#285B85]' },
+      lavender: { fill: 'bg-[#B99AF5] border-[#9B77E3] text-white', bar: 'bg-[#B99AF5]', badge: 'bg-pastelLavender/75 text-[#4E3385]' },
+      yellow: { fill: 'bg-[#FFD35C] border-[#E8B735] text-ink', bar: 'bg-[#FFD35C]', badge: 'bg-pastelYellow/75 text-[#6F550F]' }
+    };
+
+    function renderHabits(el) {
+      el.innerHTML = `
+        <section class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-3xl border border-softLine px-5 py-4 diary-shadow">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 float-slow">${SVG_CHARS.clover}</div>
+              <div>
+                <h2 class="font-cute text-xl font-bold text-ink">30일 습관 트래커</h2>
+                <p class="text-xs text-[#8A7F76]">1~30 동그라미를 탭해 실천 여부를 체크하세요!</p>
+              </div>
+            </div>
+            <button onclick="addHabit()" class="btn-pop px-4 py-2.5 rounded-2xl bg-pastelMint/85 text-[#1F583E] text-sm font-bold shadow-sm">+ 습관 추가</button>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4">
+            ${db.habits.length === 0 ? `<div class="text-center py-12 bg-white rounded-3xl border border-dashed border-softLine text-sm text-[#9A8F85]">아직 습관이 없어요. 상단의 [+ 습관 추가]를 눌러 시작해 보세요!</div>` : db.habits.map(h => {
+              const style = HABIT_COLORS[h.color] || HABIT_COLORS.mint;
+              const pct = Math.round((h.checks.length / 30) * 100);
+              return `
+                <article class="bg-white rounded-3xl border border-softLine p-4 sm:p-5 diary-shadow space-y-4">
+                  <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div class="flex-1 min-w-[200px] space-y-2">
+                      <input type="text" value="${esc(h.name)}" oninput="updateHabit('${h.id}', 'name', this.value)" placeholder="습관명 입력" class="w-full font-cute text-lg font-bold text-ink bg-transparent border-b border-dashed border-softLine focus:border-ink focus:outline-none pb-1" />
+                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                        <label class="flex items-center gap-1.5 bg-[#FAF6F0] px-2.5 py-1.5 rounded-xl">
+                          <span class="font-bold text-[#7C7167] shrink-0">보상</span>
+                          <input type="text" value="${esc(h.reward)}" oninput="updateHabit('${h.id}', 'reward', this.value)" placeholder="REWARD" class="w-full bg-transparent focus:outline-none text-ink" />
+                        </label>
+                        <label class="flex items-center gap-1.5 bg-[#FAF6F0] px-2.5 py-1.5 rounded-xl">
+                          <span class="font-bold text-[#7C7167] shrink-0">시작일</span>
+                          <input type="date" value="${esc(h.startDate)}" oninput="updateHabit('${h.id}', 'startDate', this.value)" class="w-full bg-transparent focus:outline-none text-ink" />
+                        </label>
+                        <label class="flex items-center gap-1.5 bg-[#FAF6F0] px-2.5 py-1.5 rounded-xl">
+                          <span class="font-bold text-[#7C7167] shrink-0">종료일</span>
+                          <input type="date" value="${esc(h.endDate)}" oninput="updateHabit('${h.id}', 'endDate', this.value)" class="w-full bg-transparent focus:outline-none text-ink" />
+                        </label>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="px-3 py-1 rounded-full text-xs font-bold ${style.badge}">달성률 ${pct}% · ${h.checks.length} / 30일</span>
+                      <button onclick="deleteHabit('${h.id}')" title="습관 삭제" class="btn-pop w-8 h-8 rounded-full bg-[#FAF5EE] hover:bg-pastelPeach/55 text-[#9A8E83] hover:text-[#9A3F2F] font-bold">×</button>
+                    </div>
+                  </div>
+
+                  <div class="w-full h-2.5 rounded-full bg-[#F3ECE4] overflow-hidden">
+                    <div class="h-full rounded-full transition-all duration-300 ${style.bar}" style="width: ${pct}%"></div>
+                  </div>
+
+                  <div class="grid grid-cols-6 sm:grid-cols-10 gap-2">
+                    ${Array.from({ length: 30 }, (_, i) => i + 1).map(dayNum => {
+                      const checked = h.checks.includes(dayNum);
+                      return `<button onclick="toggleHabitDay('${h.id}', ${dayNum})" class="btn-pop aspect-square rounded-full border-2 text-xs font-bold flex items-center justify-center ${checked ? style.fill + ' animate-pop shadow-sm' : 'bg-[#FFFDF8] border-[#E3DBD2] text-[#8E8278] hover:border-ink/40'}">${dayNum}</button>`;
+                    }).join('')}
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function addHabit() {
+      const colorKeys = Object.keys(HABIT_COLORS);
+      db.habits.unshift({
+        id: 'h' + Date.now(),
+        name: '새로운 30일 습관',
+        reward: '',
+        startDate: '2027-01-01',
+        endDate: '2027-01-30',
+        color: colorKeys[db.habits.length % colorKeys.length],
+        checks: []
+      });
+      saveData();
+      renderHabits(document.getElementById('app-view'));
+      showToast('새 습관이 추가되었어요!');
+    }
+    function updateHabit(id, field, val) {
+      const h = db.habits.find(x => x.id === id);
+      if (h) h[field] = val;
+      saveData();
+    }
+    function deleteHabit(id) {
+      db.habits = db.habits.filter(x => x.id !== id);
+      saveData();
+      renderHabits(document.getElementById('app-view'));
+    }
+    function toggleHabitDay(id, dayNum) {
+      const h = db.habits.find(x => x.id === id);
+      if (!h) return;
+      if (h.checks.includes(dayNum)) h.checks = h.checks.filter(d => d !== dayNum);
+      else h.checks.push(dayNum);
+      saveData();
+      renderHabits(document.getElementById('app-view'));
+    }
+
+    // =========================================================================
+    // 9. Tab 5: 북리뷰 (Book Review)
+    // =========================================================================
+    function renderBooks(el) {
+      const editingBook = editingBookId ? db.books.find(b => b.id === editingBookId) : null;
+      const b = editingBook || { title: '', author: '', genre: '', likedMost: '', theme: '', setting: '', recommend: '', quote: '' };
+      if (!showBookForm && !editingBook) bookDraftRating = 5;
+
+      el.innerHTML = `
+        <section class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-3xl border border-softLine px-5 py-4 diary-shadow">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 float-slow">${SVG_CHARS.star}</div>
+              <div>
+                <h2 class="font-cute text-xl font-bold text-ink">북리뷰 (Book Review)</h2>
+                <p class="text-xs text-[#8A7F76]">읽은 책과 기억하고 싶은 문장을 기록해요</p>
+              </div>
+            </div>
+            <button onclick="openNewBookForm()" class="btn-pop px-4 py-2.5 rounded-2xl bg-pastelLavender/85 text-[#492F82] text-sm font-bold shadow-sm">${showBookForm ? '닫기' : '+ 새 북리뷰'}</button>
+          </div>
+
+          ${showBookForm ? `
+            <form onsubmit="saveBookReview(event)" class="bg-white rounded-3xl border-2 border-pastelLavender p-5 diary-shadow space-y-4 animate-pop">
+              <div class="flex items-center justify-between">
+                <h3 class="font-cute text-lg font-bold">${editingBook ? '북리뷰 수정' : '새 북리뷰 작성'}</h3>
+                <div class="flex items-center gap-1" title="Overall rating">
+                  ${[1,2,3,4,5].map(n => `<button type="button" onclick="bookDraftRating=${n}; renderView()" class="text-2xl leading-none transition hover:scale-110 ${n <= bookDraftRating ? 'text-[#FFC947]' : 'text-[#E3DBD2]'}">★</button>`).join('')}
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input name="title" required value="${esc(b.title)}" placeholder="Title (책 제목)" class="px-3.5 py-2.5 rounded-2xl bg-[#FFFDF8] border border-softLine text-sm focus:outline-none focus:ring-2 focus:ring-pastelLavender" />
+                <input name="author" value="${esc(b.author)}" placeholder="Author (저자)" class="px-3.5 py-2.5 rounded-2xl bg-[#FFFDF8] border border-softLine text-sm focus:outline-none focus:ring-2 focus:ring-pastelLavender" />
+                <input name="genre" value="${esc(b.genre)}" placeholder="What is the genre of the book?" class="px-3.5 py-2.5 rounded-2xl bg-[#FFFDF8] border border-softLine text-sm focus:outline-none focus:ring-2 focus:ring-pastelLavender" />
+              </div>
+              <textarea name="likedMost" placeholder="What did you like most about the book? Why?" class="w-full h-20 p-3.5 rounded-2xl bg-[#FFFDF8] border border-softLine text-sm focus:outline-none focus:ring-2 focus:ring-pastelLavender resize-none">${esc(b.likedMost)}</textarea>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <textarea name="theme" placeholder="What is the main theme or message of the book?" class="w-full h-20 p-3.5 rounded-2xl bg-[#FFFDF8] border border-softLine text-sm focus:outline-none focus:ring-2 focus:ring-pastelLavender resize-none">${esc(b.theme)}</textarea>
+                <textarea name="setting" placeholder="What is the setting of the book?" class="w-full h-20 p-3.5 rounded-2xl bg-[#FFFDF8] border border-softLine text-sm focus:outline-none focus:ring-2 focus:ring-pastelLavender resize-none">${esc(b.setting)}</textarea>
+              </div>
+              <textarea name="recommend" placeholder="Would you recommend this book to others? Why or why not?" class="w-full h-20 p-3.5 rounded-2xl bg-[#FFFDF8] border border-softLine text-sm focus:outline-none focus:ring-2 focus:ring-pastelLavender resize-none">${esc(b.recommend)}</textarea>
+              <input name="quote" value="${esc(b.quote)}" placeholder="Your favorite quote" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFF9E8] border border-[#EFE0B0] text-sm focus:outline-none focus:ring-2 focus:ring-pastelYellow" />
+              <div class="flex justify-end gap-2">
+                <button type="button" onclick="showBookForm=false; editingBookId=null; renderView()" class="btn-pop px-4 py-2 rounded-2xl bg-[#FAF5EE] text-sm font-semibold text-[#7A6F66]">취소</button>
+                <button type="submit" class="btn-pop px-5 py-2 rounded-2xl bg-ink text-white text-sm font-semibold">저장하기</button>
+              </div>
+            </form>
+          ` : ''}
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${db.books.length === 0 ? `<div class="md:col-span-2 text-center py-12 bg-white rounded-3xl border border-dashed border-softLine text-sm text-[#9A8F85]">아직 기록한 북리뷰가 없어요.</div>` : db.books.map(book => `
+              <article class="bg-white rounded-3xl border border-softLine p-5 diary-shadow flex flex-col gap-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="text-[#FFC947] text-sm tracking-tight mb-0.5">${'★'.repeat(book.rating)}<span class="text-[#E3DBD2]">${'★'.repeat(5 - book.rating)}</span></div>
+                    <h3 class="font-cute text-lg font-bold text-ink leading-snug">${esc(book.title)}</h3>
+                    <p class="text-xs text-[#8A7F76]">${esc(book.author || '저자 미입력')} ${book.genre ? `· <span class="px-1.5 py-0.5 rounded bg-pastelSky/45 text-[#2E5F8A] font-medium">${esc(book.genre)}</span>` : ''}</p>
+                  </div>
+                  <div class="flex gap-1 shrink-0">
+                    <button onclick="editBook('${book.id}')" class="btn-pop text-xs px-2.5 py-1 rounded-xl bg-[#FAF5EE] hover:bg-pastelYellow/55 font-medium">수정</button>
+                    <button onclick="deleteBook('${book.id}')" class="btn-pop text-xs px-2 py-1 rounded-xl bg-[#FAF5EE] hover:bg-pastelPeach/55 text-[#9A3F2F] font-bold">×</button>
+                  </div>
+                </div>
+                ${book.quote ? `<blockquote class="p-3 rounded-2xl bg-[#FFF9E8] border-l-4 border-[#FFD45C] text-xs font-medium text-[#5A4E3B] leading-relaxed">“${esc(book.quote)}”</blockquote>` : ''}
+                <div class="space-y-1.5 text-xs text-[#59504A] leading-relaxed">
+                  ${book.likedMost ? `<p><b class="text-ink">좋았던 점:</b> ${esc(book.likedMost)}</p>` : ''}
+                  ${book.theme ? `<p><b class="text-ink">주제/메시지:</b> ${esc(book.theme)}</p>` : ''}
+                  ${book.setting ? `<p><b class="text-ink">배경:</b> ${esc(book.setting)}</p>` : ''}
+                  ${book.recommend ? `<p><b class="text-ink">추천 여부:</b> ${esc(book.recommend)}</p>` : ''}
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function openNewBookForm() {
+      if (showBookForm && !editingBookId) showBookForm = false;
+      else {
+        editingBookId = null;
+        bookDraftRating = 5;
+        showBookForm = true;
+      }
+      renderView();
+    }
+    function editBook(id) {
+      const book = db.books.find(b => b.id === id);
+      if (!book) return;
+      editingBookId = id;
+      bookDraftRating = book.rating || 5;
+      showBookForm = true;
+      renderView();
+    }
+    function deleteBook(id) {
+      db.books = db.books.filter(b => b.id !== id);
+      saveData();
+      renderView();
+    }
+    function saveBookReview(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const payload = {
+        id: editingBookId || ('b' + Date.now()),
+        rating: bookDraftRating,
+        title: fd.get('title').trim(),
+        author: fd.get('author').trim(),
+        genre: fd.get('genre').trim(),
+        likedMost: fd.get('likedMost').trim(),
+        theme: fd.get('theme').trim(),
+        setting: fd.get('setting').trim(),
+        recommend: fd.get('recommend').trim(),
+        quote: fd.get('quote').trim()
+      };
+      if (editingBookId) {
+        const idx = db.books.findIndex(b => b.id === editingBookId);
+        if (idx !== -1) db.books[idx] = payload;
+      } else {
+        db.books.unshift(payload);
+      }
+      editingBookId = null;
+      showBookForm = false;
+      saveData();
+      renderView();
+      showToast('북리뷰가 저장되었어요!');
+    }
+
+    // =========================================================================
+    // 10. Backup Export / Import
+    // =========================================================================
+    function exportData() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '2027-pinyo-planner-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('백업 파일(2027-pinyo-planner-backup.json)을 저장했어요!');
+    }
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          db = { ...createInitialData(), ...parsed };
+          saveData();
+          renderView();
+          showToast('백업을 성공적으로 불러왔어요!');
+        } catch {
+          showToast('올바른 JSON 백업 파일이 아니에요.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('header-mascot').innerHTML = SVG_CHARS.blobMint;
+      renderNav();
+      renderView();
+    });
+  </script>
+</body>
+</html>
